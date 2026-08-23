@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contact — AXEVIO</title>
+    <meta name="description" content="Start a conversation about a website, AI tool or custom digital project with AXEVIO.">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loader">
+    <div class="loader-logo">AXEVIO<span>.</span></div>
+    <div class="loader-line"><span></span></div>
+</div>
+
+<div class="background-grid"></div>
+<div class="background-glow glow-one"></div>
+<div class="background-glow glow-two"></div>
+
+<header class="header">
+    <div class="container nav-container">
+
+        <a href="index.html" class="logo">AXEVIO<span>.</span></a>
+
+        <button class="menu-btn" id="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav id="navigation">
+            <a href="index.html">Home</a>
+            <a href="projects.html">Projects</a>
+            <a href="services.html">Services</a>
+            <a href="ai.html">AI</a>
+            <a href="about.html">About</a>
+            <a class="active" href="contact.html">Contact</a>
+        </nav>
+
+        <a href="contact.html" class="nav-cta">Start a Project</a>
+
+    </div>
+</header>
+
+<main>
+
+<section class="page-hero">
+    <div class="container">
+
+        <span class="section-kicker">GET IN TOUCH</span>
+
+        <h1>Let's build <span>something.</span></h1>
+
+        <p>
+            Have a website, tool or idea in mind? Fill out the form and describe
+            what you're picturing — AXEVIO will get back to you.
+        </p>
+
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <span>/</span>
+            <strong>Contact</strong>
+        </div>
+
+    </div>
+</section>
+
+<section class="section reveal">
+    <div class="container contact-grid">
+
+        <div class="contact-info">
+            <span class="section-kicker">● START A CONVERSATION</span>
+            <h2>Tell AXEVIO what <span>you're building.</span></h2>
+            <p>
+                Every project starts with a conversation. Share a few details below —
+                the more context you give, the better the first response will be.
+            </p>
+
+            <div class="contact-points">
+                <div>
+                    <span>PROJECT TYPES</span>
+                    <strong>Websites, AI tools, simulations, custom builds</strong>
+                    <p>If it doesn't fit a category, describe it anyway.</p>
+                </div>
+                <div>
+                    <span>RESPONSE</span>
+                    <strong>Personally reviewed</strong>
+                    <p>Every submission is read directly — nothing goes to a queue.</p>
+                </div>
+                <div>
+                    <span>NOT SURE WHAT YOU NEED?</span>
+                    <strong>Ask AXEVIO AI first</strong>
+                    <p>Try the <a href="ai.html" class="text-link">AI Assistant ✦</a> to shape the idea before reaching out.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-form-card">
+
+            <form id="contactForm" novalidate>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cfName">Name</label>
+                        <input type="text" id="cfName" name="name" required autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label for="cfEmail">Email</label>
+                        <input type="email" id="cfEmail" name="email" required autocomplete="email">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cfType">Project Type</label>
+                        <select id="cfType" name="type" required>
+                            <option value="" disabled selected>Select a type</option>
+                            <option value="website">Website Design &amp; Development</option>
+                            <option value="ai">AI Integration / Assistant</option>
+                            <option value="simulation">Simulation / Interactive Experience</option>
+                            <option value="education">Education / Learning Tool</option>
+                            <option value="custom">Custom / Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cfBudget">Budget (optional)</label>
+                        <select id="cfBudget" name="budget">
+                            <option value="" selected>Prefer not to say</option>
+                            <option value="small">Small / experimental</option>
+                            <option value="medium">Medium project</option>
+                            <option value="large">Larger / ongoing</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cfDeadline">Ideal timeline (optional)</label>
+                    <input type="text" id="cfDeadline" name="deadline" placeholder="e.g. flexible, or 4–6 weeks">
+                </div>
+
+                <div class="form-group">
+                    <label for="cfMessage">Project description</label>
+                    <textarea id="cfMessage" name="message" maxlength="600" required placeholder="What are you trying to build?"></textarea>
+                    <span class="textarea-counter"><span id="cfCount">0</span>/600</span>
+                </div>
+
+                <button type="submit" class="btn primary full-btn">Send Message ↗</button>
+
+                <div id="cfStatus" class="form-status" role="status"></div>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+                <a href="index.html" class="logo">AXEVIO<span>.</span></a>
+                <p>Building the future, one project at a time — websites, AI tools, simulations and digital experiments.</p>
+            </div>
+
+            <div class="footer-column">
+                <h4>Explore</h4>
+                <a href="projects.html">Projects</a>
+                <a href="services.html">Services</a>
+                <a href="ai.html">AI</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>Company</h4>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>Get in touch</h4>
+                <a href="contact.html">Start a project ↗</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© <span id="year"></span> AXEVIO. All rights reserved.</span>
+            <span>Designed &amp; built independently.</span>
+        </div>
+
+    </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

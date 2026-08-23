@@ -1,0 +1,2075 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AXEVIO AI — AI Project Assistant</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --ai-red: #e33434;
+            --ai-red-light: #ff5050;
+            --ai-black: #141414;
+            --ai-black-2: #1a1a1a;
+            --ai-black-3: #202020;
+            --ai-border: #343434;
+            --ai-text: #f5f5f5;
+            --ai-muted: #929292;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at 15% 20%,
+                    rgba(227, 52, 52, 0.12),
+                    transparent 25%),
+                radial-gradient(circle at 85% 75%,
+                    rgba(227, 52, 52, 0.10),
+                    transparent 25%),
+                #141414;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .ai-background {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .ai-grid {
+            position: absolute;
+            inset: -100px;
+            background-image:
+                linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+            background-size: 45px 45px;
+            transform: perspective(700px) rotateX(55deg) scale(1.5);
+            transform-origin: center bottom;
+            animation: aiGridMove 12s linear infinite;
+        }
+
+        .ai-glow {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            background: rgba(227, 52, 52, 0.11);
+            filter: blur(100px);
+            animation: aiGlow 7s ease-in-out infinite alternate;
+        }
+
+        .ai-glow.one {
+            top: 5%;
+            left: -120px;
+        }
+
+        .ai-glow.two {
+            right: -130px;
+            bottom: 5%;
+            animation-delay: 2s;
+        }
+
+        .ai-orb {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--ai-red);
+            box-shadow:
+                0 0 15px var(--ai-red),
+                0 0 40px rgba(227,52,52,.5);
+            animation: aiParticle 8s linear infinite;
+        }
+
+        .ai-orb:nth-child(4) {
+            top: 25%;
+            left: 20%;
+        }
+
+        .ai-orb:nth-child(5) {
+            top: 65%;
+            left: 75%;
+            animation-delay: 2s;
+        }
+
+        .ai-orb:nth-child(6) {
+            top: 40%;
+            left: 55%;
+            animation-delay: 4s;
+        }
+
+        @keyframes aiGridMove {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 0 90px;
+            }
+        }
+
+        @keyframes aiGlow {
+            from {
+                transform: scale(1);
+                opacity: .45;
+            }
+
+            to {
+                transform: scale(1.25);
+                opacity: .8;
+            }
+        }
+
+        @keyframes aiParticle {
+            0% {
+                transform: translate(0,0);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 1;
+            }
+
+            50% {
+                transform: translate(80px,-80px);
+            }
+
+            100% {
+                transform: translate(180px,-180px);
+                opacity: 0;
+            }
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            background: rgba(20,20,20,.82);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+
+        .logo {
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 1.55rem;
+            letter-spacing: -0.07em;
+        }
+
+        .logo i {
+            color: var(--ai-red);
+            font-style: normal;
+        }
+
+        header nav {
+            display: flex;
+            gap: 28px;
+        }
+
+        header nav a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: .78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            position: relative;
+            padding: 8px 0;
+            transition: .3s;
+        }
+
+        header nav a::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--ai-red);
+            transition: .3s;
+        }
+
+        header nav a:hover,
+        header nav a.active {
+            color: white;
+        }
+
+        header nav a:hover::after,
+        header nav a.active::after {
+            width: 100%;
+        }
+
+        #menu {
+            display: none;
+            background: transparent;
+            border: 0;
+            color: white;
+            font-size: 1.7rem;
+            cursor: pointer;
+        }
+
+        .ai-page {
+            width: min(1180px, calc(100% - 30px));
+            margin: auto;
+            padding: 70px 0 100px;
+        }
+
+        .ai-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .ai-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #aaa;
+            font-size: .7rem;
+            font-weight: 900;
+            letter-spacing: .16em;
+        }
+
+        .ai-label span {
+            width: 25px;
+            height: 2px;
+            background: var(--ai-red);
+        }
+
+        .ai-heading h1 {
+            margin: 18px 0 12px;
+            font-size: clamp(3rem, 7vw, 6rem);
+            line-height: .92;
+            letter-spacing: -.08em;
+        }
+
+        .ai-heading h1 em {
+            color: var(--ai-red);
+            font-style: normal;
+        }
+
+        .ai-heading p {
+            max-width: 650px;
+            margin: auto;
+            color: var(--ai-muted);
+            font-size: .95rem;
+        }
+
+        .ai-dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 690px;
+            border: 1px solid #373737;
+            background: rgba(24,24,24,.94);
+            box-shadow:
+                0 40px 120px rgba(0,0,0,.6),
+                0 0 80px rgba(227,52,52,.07);
+            overflow: hidden;
+        }
+
+        .ai-sidebar {
+            border-right: 1px solid #333;
+            background: rgba(20,20,20,.85);
+            padding: 22px;
+        }
+
+        .ai-system {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #303030;
+        }
+
+        .ai-status {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #42df7a;
+            box-shadow: 0 0 16px #42df7a;
+            animation: statusPulse 1.7s infinite;
+        }
+
+        @keyframes statusPulse {
+            50% {
+                opacity: .4;
+                transform: scale(.8);
+            }
+        }
+
+        .ai-system strong {
+            font-size: .78rem;
+            display: block;
+        }
+
+        .ai-system small {
+            color: #777;
+            font-size: .62rem;
+        }
+
+        .sidebar-title {
+            color: #666;
+            font-size: .62rem;
+            font-weight: 900;
+            letter-spacing: .14em;
+            margin: 28px 0 10px;
+        }
+
+        .side-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 7px;
+            background: #191919;
+            border: 1px solid #303030;
+            color: #aaa;
+            text-align: left;
+            cursor: pointer;
+            transition: .25s;
+            font-size: .72rem;
+            font-weight: 700;
+        }
+
+        .side-btn:hover {
+            color: white;
+            border-color: var(--ai-red);
+            transform: translateX(4px);
+        }
+
+        .side-btn.active {
+            color: white;
+            background: rgba(227,52,52,.12);
+            border-color: var(--ai-red);
+        }
+
+        .ai-info {
+            margin-top: 35px;
+            padding: 15px;
+            border: 1px solid #303030;
+            background: #171717;
+        }
+
+        .ai-info b {
+            font-size: .7rem;
+        }
+
+        .ai-info p {
+            color: #777;
+            font-size: .65rem;
+            line-height: 1.6;
+            margin-top: 7px;
+        }
+
+        .ai-chat {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .chat-top {
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 22px;
+            border-bottom: 1px solid #333;
+        }
+
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: var(--ai-red);
+            color: white;
+            font-weight: 900;
+            box-shadow: 0 0 25px rgba(227,52,52,.35);
+        }
+
+        .chat-title b {
+            display: block;
+            font-size: .82rem;
+        }
+
+        .chat-title small {
+            display: block;
+            color: #777;
+            font-size: .62rem;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .chat-action {
+            width: 34px;
+            height: 34px;
+            border: 1px solid #333;
+            background: #191919;
+            color: #aaa;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .chat-action:hover {
+            color: white;
+            border-color: var(--ai-red);
+        }
+
+        .messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            min-height: 450px;
+            max-height: 510px;
+            scrollbar-width: thin;
+            scrollbar-color: #444 transparent;
+        }
+
+        .welcome-card {
+            border: 1px solid #333;
+            background:
+                radial-gradient(circle at 80% 20%,rgba(227,52,52,.14),transparent 30%),
+                #191919;
+            padding: 25px;
+            margin-bottom: 22px;
+            animation: welcomeIn .7s ease;
+        }
+
+        @keyframes welcomeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .welcome-card .small {
+            color: var(--ai-red);
+            font-size: .62rem;
+            font-weight: 900;
+            letter-spacing: .15em;
+        }
+
+        .welcome-card h2 {
+            margin: 8px 0;
+            font-size: 1.55rem;
+            letter-spacing: -.04em;
+        }
+
+        .welcome-card p {
+            color: #888;
+            font-size: .78rem;
+        }
+
+        .message-row {
+            display: flex;
+            gap: 11px;
+            margin: 15px 0;
+            animation: messageIn .35s ease;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .message-avatar {
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            background: #242424;
+            border: 1px solid #3a3a3a;
+            font-size: .72rem;
+            font-weight: 900;
+        }
+
+        .user .message-avatar {
+            background: var(--ai-red);
+            border-color: var(--ai-red);
+            order: 2;
+        }
+
+        .message-content {
+            max-width: 75%;
+        }
+
+        .message-bubble {
+            padding: 13px 15px;
+            background: #202020;
+            border: 1px solid #353535;
+            color: #ddd;
+            font-size: .78rem;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .user .message-bubble {
+            background: var(--ai-red);
+            border-color: var(--ai-red);
+            color: white;
+        }
+
+        .message-time {
+            color: #555;
+            font-size: .56rem;
+            margin-top: 5px;
+        }
+
+        .user .message-time {
+            text-align: right;
+        }
+
+        .copy-btn {
+            margin-top: 6px;
+            background: transparent;
+            border: 0;
+            color: #666;
+            cursor: pointer;
+            font-size: .58rem;
+        }
+
+        .copy-btn:hover {
+            color: white;
+        }
+
+        .typing {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            width: fit-content;
+            padding: 13px 16px;
+            background: #202020;
+            border: 1px solid #353535;
+        }
+
+        .typing span {
+            width: 6px;
+            height: 6px;
+            background: var(--ai-red);
+            border-radius: 50%;
+            animation: typing .8s infinite;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes typing {
+            0%,100% {
+                transform: translateY(0);
+                opacity: .4;
+            }
+
+            50% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+
+        .quick-area {
+            padding: 0 25px 15px;
+        }
+
+        .quick-title {
+            color: #666;
+            font-size: .6rem;
+            font-weight: 900;
+            letter-spacing: .12em;
+            margin-bottom: 8px;
+        }
+
+        .quick-prompts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .quick-prompt {
+            background: #1c1c1c;
+            border: 1px solid #333;
+            color: #999;
+            padding: 8px 11px;
+            font-size: .65rem;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .quick-prompt:hover {
+            border-color: var(--ai-red);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .input-area {
+            padding: 15px 20px 20px;
+            border-top: 1px solid #333;
+        }
+
+        .input-box {
+            display: flex;
+            align-items: flex-end;
+            background: #131313;
+            border: 1px solid #3a3a3a;
+            transition: .3s;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--ai-red);
+            box-shadow: 0 0 25px rgba(227,52,52,.08);
+        }
+
+        #userInput {
+            flex: 1;
+            min-height: 54px;
+            max-height: 150px;
+            resize: none;
+            background: transparent;
+            border: 0;
+            outline: 0;
+            color: white;
+            padding: 17px;
+            font-family: inherit;
+            font-size: .8rem;
+        }
+
+        #userInput::placeholder {
+            color: #555;
+        }
+
+        #sendButton {
+            width: 52px;
+            height: 52px;
+            margin: 1px;
+            border: 0;
+            background: var(--ai-red);
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: .3s;
+        }
+
+        #sendButton:hover {
+            background: var(--ai-red-light);
+            box-shadow: 0 0 25px rgba(227,52,52,.4);
+        }
+
+        #sendButton:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .input-bottom {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 7px;
+            color: #555;
+            font-size: .57rem;
+        }
+
+        .ai-notice {
+            max-width: 850px;
+            margin: 18px auto 0;
+            padding: 13px 16px;
+            border: 1px solid #2f2f2f;
+            background: #171717;
+            color: #666;
+            font-size: .65rem;
+            text-align: center;
+        }
+
+        .ai-notice strong {
+            color: #999;
+        }
+
+        footer {
+            border-top: 1px solid #303030;
+            background: #111;
+            padding: 55px 5% 25px;
+        }
+
+        .footer-grid {
+            max-width: 1180px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        footer p {
+            color: #666;
+            font-size: .75rem;
+            margin-top: 12px;
+        }
+
+        footer b {
+            display: block;
+            color: #666;
+            font-size: .65rem;
+            letter-spacing: .14em;
+            margin-bottom: 12px;
+        }
+
+        footer a:not(.logo) {
+            display: block;
+            color: #999;
+            text-decoration: none;
+            font-size: .75rem;
+            margin: 9px 0;
+            transition: .25s;
+        }
+
+        footer a:hover {
+            color: white;
+        }
+
+        @media(max-width:900px) {
+
+            header nav {
+                position: fixed;
+                top: 76px;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: #151515;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transform: translateX(100%);
+                transition: .4s ease;
+            }
+
+            header nav.open {
+                transform: translateX(0);
+            }
+
+            #menu {
+                display: block;
+            }
+
+            .ai-dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-sidebar {
+                display: none;
+            }
+
+            .messages {
+                max-height: 550px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width:600px) {
+
+            .ai-page {
+                padding-top: 45px;
+            }
+
+            .ai-heading h1 {
+                font-size: 3.4rem;
+            }
+
+            .ai-dashboard {
+                min-height: 620px;
+            }
+
+            .chat-top {
+                padding: 0 13px;
+            }
+
+            .messages {
+                padding: 15px;
+            }
+
+            .quick-area {
+                padding: 0 15px 12px;
+            }
+
+            .input-area {
+                padding: 12px;
+            }
+
+            .message-content {
+                max-width: 82%;
+            }
+
+            .chat-action:nth-child(2) {
+                display: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loader">
+        <div class="loader-logo">AXEVIO<span>.</span></div>
+        <div class="loader-line"><span></span></div>
+    </div>
+
+    <div class="ai-background">
+        <div class="ai-grid"></div>
+
+        <div class="ai-glow one"></div>
+        <div class="ai-glow two"></div>
+
+        <div class="ai-orb"></div>
+        <div class="ai-orb"></div>
+        <div class="ai-orb"></div>
+    </div>
+
+    <header class="header">
+        <div class="container nav-container">
+
+            <a class="logo" href="index.html">AXEVIO<span>.</span></a>
+
+            <button class="menu-btn" id="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav id="navigation">
+
+                <a href="index.html">Home</a>
+                <a href="projects.html">Projects</a>
+                <a href="services.html">Services</a>
+                <a href="ai.html" class="active">AI</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+
+            </nav>
+
+            <a href="contact.html" class="nav-cta">Start a Project</a>
+
+        </div>
+    </header>
+
+    <main class="ai-page">
+
+        <section class="ai-heading">
+
+            <div class="ai-label">
+                <span></span>
+                AXEVIO INTELLIGENCE
+            </div>
+
+            <h1>
+                Meet <em>AXEVIO AI.</em>
+            </h1>
+
+            <p>
+                Your digital project assistant.
+                Describe an idea, ask a question, or let AXEVIO AI
+                help you plan your next website.
+            </p>
+
+        </section>
+
+        <section class="ai-dashboard">
+
+            <aside class="ai-sidebar">
+
+                <div class="ai-system">
+
+                    <div class="ai-status"></div>
+
+                    <div>
+                        <strong>AXEVIO AI</strong>
+                        <small>SYSTEM ONLINE</small>
+                    </div>
+
+                </div>
+
+                <div class="sidebar-title">
+                    AI MODES
+                </div>
+
+                <button type="button" class="side-btn active" data-mode="website">
+                    🌐 Website Builder
+                </button>
+
+                <button type="button" class="side-btn" data-mode="ideas">
+                    ✦ Idea Generator
+                </button>
+
+                <button type="button" class="side-btn" data-mode="design">
+                    ◈ Design Assistant
+                </button>
+
+                <button type="button" class="side-btn" data-mode="general">
+                    ● General Chat
+                </button>
+
+                <div class="sidebar-title">
+                    SESSION
+                </div>
+
+                <button type="button" class="side-btn" id="newChat">
+                    ＋ New Chat
+                </button>
+
+                <button type="button" class="side-btn" id="clearChat">
+                    × Clear Chat
+                </button>
+
+                <div class="ai-info">
+
+                    <b>AXEVIO AI</b>
+
+                    <p>
+                        AI assistant interface connected
+                        to the OpenAI Responses API for testing.
+                    </p>
+
+                </div>
+
+            </aside>
+
+            <section class="ai-chat">
+
+                <div class="chat-top">
+
+                    <div class="chat-title">
+
+                        <div class="ai-icon">
+                            ✦
+                        </div>
+
+                        <div>
+
+                            <b>AXEVIO AI Assistant</b>
+
+                            <small>
+                                Ready to build something.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="chat-actions">
+
+                        <button
+                            type="button"
+                            class="chat-action"
+                            id="scrollBottom"
+                            title="Scroll to bottom">
+                            ↓
+                        </button>
+
+                        <button
+                            type="button"
+                            class="chat-action"
+                            id="newChatTop"
+                            title="New chat">
+                            ＋
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="messages" id="messages">
+
+                    <div class="welcome-card">
+
+                        <div class="small">
+                            AXEVIO AI / INITIALIZED
+                        </div>
+
+                        <h2>
+                            What are we building today?
+                        </h2>
+
+                        <p>
+                            Tell me your idea. I can help you
+                            structure a website, suggest features,
+                            create page ideas and improve your concept.
+                        </p>
+
+                    </div>
+
+                    <div class="message-row">
+
+                        <div class="message-avatar">
+                            ✦
+                        </div>
+
+                        <div class="message-content">
+
+                            <div class="message-bubble">
+                                Hello! I'm AXEVIO AI. 👋
+                                <br><br>
+                                Tell me what you want to create and
+                                I'll help turn the idea into a practical
+                                website concept.
+                            </div>
+
+                            <div class="message-time">
+                                AXEVIO AI
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="message-row" id="typingRow">
+
+                        <div class="message-avatar">
+                            ✦
+                        </div>
+
+                        <div class="typing" id="typing">
+
+                            <span></span>
+                            <span></span>
+                            <span></span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="quick-area">
+
+                    <div class="quick-title">
+                        QUICK START
+                    </div>
+
+                    <div class="quick-prompts">
+
+                        <button
+                            type="button"
+                            class="quick-prompt"
+                            data-prompt="I want to build a clothing store website.">
+                            👕 Clothing Store
+                        </button>
+
+                        <button
+                            type="button"
+                            class="quick-prompt"
+                            data-prompt="I want to build an education website.">
+                            📚 Education
+                        </button>
+
+                        <button
+                            type="button"
+                            class="quick-prompt"
+                            data-prompt="I want to build a portfolio website.">
+                            💻 Portfolio
+                        </button>
+
+                        <button
+                            type="button"
+                            class="quick-prompt"
+                            data-prompt="Give me a unique website idea.">
+                            ✦ Website Idea
+                        </button>
+
+                        <button
+                            type="button"
+                            class="quick-prompt"
+                            data-prompt="How can I make my website look more professional?">
+                            🎨 Improve Design
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- IMPORTANT:
+                     This is now a normal form with NO inline onsubmit.
+                     JavaScript handles submission safely.
+                -->
+
+                <form class="input-area" id="chatForm">
+
+                    <div class="input-box">
+
+                        <textarea
+                            id="userInput"
+                            rows="1"
+                            maxlength="1000"
+                            placeholder="Describe your website idea..."
+                            required></textarea>
+
+                        <button
+                            id="sendButton"
+                            type="submit"
+                            title="Send message">
+                            ↗
+                        </button>
+
+                    </div>
+
+                    <div class="input-bottom">
+
+                        <span>
+                            ENTER TO SEND • SHIFT + ENTER FOR NEW LINE
+                        </span>
+
+                        <span>
+                            <span id="charCount">0</span>/1000
+                        </span>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </section>
+
+        <div class="ai-notice">
+
+            <strong>AXEVIO AI TEST MODE:</strong>
+
+            This is a frontend test connection to the OpenAI API.
+            For a public website, the API key must be moved to a
+            secure server-side backend.
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        <div class="footer-grid">
+
+            <div>
+
+                <a class="logo" href="index.html">
+                    <i>AXE</i>VIO
+                </a>
+
+                <p>
+                    Building the Future,
+                    One Project at a Time.
+                </p>
+
+            </div>
+
+            <div>
+
+                <b>EXPLORE</b>
+
+                <a href="projects.html">Projects</a>
+                <a href="services.html">Services</a>
+                <a href="ai.html">AI</a>
+
+            </div>
+
+            <div>
+
+                <b>AXEVIO</b>
+
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+<script>
+
+/* =========================================================
+   AXEVIO AI — CORRECTED JAVASCRIPT
+========================================================= */
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const form = document.getElementById("chatForm");
+const input = document.getElementById("userInput");
+const messages = document.getElementById("messages");
+const typing = document.getElementById("typing");
+const charCount = document.getElementById("charCount");
+const menu = document.getElementById("menu");
+const navigation = document.getElementById("navigation");
+const sendButton = document.getElementById("sendButton");
+
+
+/* =========================================================
+   API CONFIGURATION
+========================================================= */
+
+/*
+   TEMPORARY TEST ONLY.
+
+   Replace the text below with your TEST API key.
+
+   IMPORTANT:
+   Do NOT publish this version publicly.
+*/
+
+
+
+/* =========================================================
+   STATE
+========================================================= */
+
+let currentMode = "website";
+
+let conversationHistory = [];
+
+
+/* =========================================================
+   MOBILE MENU
+========================================================= */
+
+menu.addEventListener("click", function () {
+
+    const isOpen = navigation.classList.toggle("open");
+
+    menu.setAttribute("aria-expanded", isOpen ? "true" : "false");
+
+});
+
+
+navigation.querySelectorAll("a").forEach(function (link) {
+
+    link.addEventListener("click", function () {
+
+        navigation.classList.remove("open");
+
+        menu.setAttribute("aria-expanded", "false");
+
+    });
+
+});
+
+
+/* =========================================================
+   CHARACTER COUNTER
+========================================================= */
+
+input.addEventListener("input", function () {
+
+    charCount.textContent = input.value.length;
+
+    input.style.height = "auto";
+
+    input.style.height =
+        Math.min(input.scrollHeight, 150) + "px";
+
+});
+
+
+/* =========================================================
+   TIME
+========================================================= */
+
+function currentTime() {
+
+    return new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+}
+
+
+/* =========================================================
+   ESCAPE HTML
+========================================================= */
+
+function escapeHTML(text) {
+
+    const div = document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+
+}
+
+
+/* =========================================================
+   ADD USER MESSAGE
+========================================================= */
+
+function addUserMessage(text) {
+
+    const row = document.createElement("div");
+
+    row.className = "message-row user";
+
+    row.innerHTML = `
+
+        <div class="message-avatar">
+            YOU
+        </div>
+
+        <div class="message-content">
+
+            <div class="message-bubble">
+                ${escapeHTML(text)}
+            </div>
+
+            <div class="message-time">
+                ${currentTime()}
+            </div>
+
+        </div>
+
+    `;
+
+    messages.appendChild(row);
+
+    scrollChat();
+
+}
+
+
+/* =========================================================
+   ADD AI MESSAGE
+========================================================= */
+
+function addAIMessage(text) {
+
+    const row = document.createElement("div");
+
+    row.className = "message-row";
+
+    row.innerHTML = `
+
+        <div class="message-avatar">
+            ✦
+        </div>
+
+        <div class="message-content">
+
+            <div class="message-bubble">
+                ${text}
+            </div>
+
+            <button
+                type="button"
+                class="copy-btn"
+                onclick="copyResponse(this)">
+                📋 Copy response
+            </button>
+
+            <div class="message-time">
+                AXEVIO AI • ${currentTime()}
+            </div>
+
+        </div>
+
+    `;
+
+    messages.appendChild(row);
+
+    scrollChat();
+
+}
+
+
+/* =========================================================
+   TYPING
+========================================================= */
+
+function showTyping() {
+
+    typing.style.display = "flex";
+
+    scrollChat();
+
+}
+
+
+function hideTyping() {
+
+    typing.style.display = "none";
+
+}
+
+
+/* =========================================================
+   SCROLL
+========================================================= */
+
+function scrollChat() {
+
+    setTimeout(function () {
+
+        messages.scrollTo({
+            top: messages.scrollHeight,
+            behavior: "smooth"
+        });
+
+    }, 50);
+
+}
+
+
+/* =========================================================
+   MODE INSTRUCTIONS
+========================================================= */
+
+const modeInstructions = {
+
+    website:
+        "You are AXEVIO AI in Website Builder mode. Help the user plan and build professional websites. Give practical, clear advice.",
+
+    ideas:
+        "You are AXEVIO AI in Idea Generator mode. Generate creative and realistic website, app, and digital product ideas.",
+
+    design:
+        "You are AXEVIO AI in Design Assistant mode. Help with UI design, UX, colors, typography, layouts, animations and responsiveness.",
+
+    general:
+        "You are AXEVIO AI in General Chat mode. Answer the user's questions clearly and helpfully."
+
+};
+
+
+/* =========================================================
+   GENERATE AI RESPONSE
+========================================================= */
+
+async function generateResponse(text) {
+
+    conversationHistory.push({
+        role: "user",
+        content: text
+    });
+
+    try {
+
+        const response = await fetch("/api/chat", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                mode: currentMode,
+
+                messages: conversationHistory
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error
+                    ? JSON.stringify(data.error)
+                    : "AI connection failed."
+            );
+
+        }
+
+        const answer =
+            data.answer ||
+            "Sorry, I couldn't generate a response.";
+
+        conversationHistory.push({
+            role: "assistant",
+            content: answer
+        });
+
+        return answer;
+
+    } catch (error) {
+
+        console.error(
+            "AXEVIO AI error:",
+            error
+        );
+
+        throw error;
+    }
+}
+
+
+        /* =====================================================
+           API ERROR
+        ===================================================== */
+
+        if (!response.ok) {
+
+            const errorText =
+                await response.text();
+
+            console.error(
+                "OpenAI API Error:",
+                response.status,
+                errorText
+            );
+
+            throw new Error(
+                `OpenAI API error ${response.status}: ${errorText}`
+            );
+
+        }
+
+
+        /* =====================================================
+           JSON
+        ===================================================== */
+
+        const data =
+            await response.json();
+
+
+        console.log(
+            "OpenAI response:",
+            data
+        );
+
+
+        /* =====================================================
+           GET TEXT
+        ===================================================== */
+
+        const answer =
+            data.output_text ||
+            extractResponseText(data) ||
+            "Sorry, I couldn't generate a response.";
+
+
+        conversationHistory.push({
+
+            role: "assistant",
+
+            content: answer
+
+        });
+
+
+        return answer;
+
+    } catch (error) {
+
+        console.error(
+            "generateResponse error:",
+            error
+        );
+
+        throw error;
+
+    }
+
+}
+
+
+/* =========================================================
+   FALLBACK RESPONSE TEXT EXTRACTION
+========================================================= */
+
+function extractResponseText(data) {
+
+    if (!data || !Array.isArray(data.output)) {
+        return "";
+    }
+
+
+    let text = "";
+
+
+    data.output.forEach(function (item) {
+
+        if (!item.content) return;
+
+
+        item.content.forEach(function (content) {
+
+            if (
+                content.type === "output_text" &&
+                content.text
+            ) {
+
+                text += content.text;
+
+            }
+
+        });
+
+    });
+
+
+    return text.trim();
+
+}
+
+
+/* =========================================================
+   SEND MESSAGE
+========================================================= */
+
+async function sendMessage(text) {
+
+    const cleanText = text.trim();
+
+
+    if (!cleanText) {
+        return;
+    }
+
+
+    /* Add user message */
+
+    addUserMessage(cleanText);
+
+
+    /* Clear input */
+
+    input.value = "";
+
+    charCount.textContent = "0";
+
+    input.style.height = "54px";
+
+
+    /* Disable send */
+
+    sendButton.disabled = true;
+
+
+    /* Show typing */
+
+    showTyping();
+
+
+    try {
+
+        const response =
+            await generateResponse(cleanText);
+
+
+        hideTyping();
+
+
+        addAIMessage(
+            escapeHTML(response)
+                .replace(/\n/g, "<br>")
+        );
+
+
+    } catch (error) {
+
+        hideTyping();
+
+
+        console.error(
+            "AI connection error:",
+            error
+        );
+
+
+        /*
+           Show a useful error instead of
+           simply saying "Unable to connect".
+        */
+
+        let errorMessage =
+            "Sorry, AXEVIO AI could not connect to the AI service.";
+
+
+        if (
+            error &&
+            error.message
+        ) {
+
+            errorMessage +=
+                "<br><br><small>" +
+                escapeHTML(error.message) +
+                "</small>";
+
+        }
+
+
+        addAIMessage(errorMessage);
+
+    } finally {
+
+        sendButton.disabled = false;
+
+        input.focus();
+
+    }
+
+}
+
+
+/* =========================================================
+   FORM SUBMISSION
+========================================================= */
+
+form.addEventListener("submit", function (event) {
+
+    /*
+       THIS IS THE IMPORTANT FIX.
+
+       Prevents the browser from refreshing
+       ai.html when the form is submitted.
+    */
+
+    event.preventDefault();
+
+
+    const text =
+        input.value.trim();
+
+
+    if (!text) {
+        return;
+    }
+
+
+    sendMessage(text);
+
+});
+
+
+/* =========================================================
+   ENTER TO SEND
+========================================================= */
+
+input.addEventListener("keydown", function (event) {
+
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey
+    ) {
+
+        event.preventDefault();
+
+        form.requestSubmit();
+
+    }
+
+});
+
+
+/* =========================================================
+   QUICK PROMPTS
+========================================================= */
+
+document
+    .querySelectorAll(".quick-prompt")
+    .forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const prompt =
+                button.dataset.prompt;
+
+            sendMessage(prompt);
+
+        });
+
+    });
+
+
+/* =========================================================
+   AI MODES
+========================================================= */
+
+document
+    .querySelectorAll(".side-btn[data-mode]")
+    .forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            document
+                .querySelectorAll(".side-btn[data-mode]")
+                .forEach(function (btn) {
+
+                    btn.classList.remove("active");
+
+                });
+
+
+            button.classList.add("active");
+
+
+            currentMode =
+                button.dataset.mode;
+
+
+            let message = "";
+
+
+            if (currentMode === "website") {
+
+                message =
+                    "Website Builder mode activated. Tell me what kind of website you want to build.";
+
+            }
+
+
+            if (currentMode === "ideas") {
+
+                message =
+                    "Idea Generator mode activated. Ask me for a unique website or digital product idea.";
+
+            }
+
+
+            if (currentMode === "design") {
+
+                message =
+                    "Design Assistant mode activated. Ask me about colors, layouts, animations, typography or UX.";
+
+            }
+
+
+            if (currentMode === "general") {
+
+                message =
+                    "General Chat mode activated. Ask AXEVIO AI anything.";
+
+            }
+
+
+            addAIMessage(
+                escapeHTML(message)
+            );
+
+        });
+
+    });
+
+
+/* =========================================================
+   CLEAR CONVERSATION
+========================================================= */
+
+function clearConversation() {
+
+    conversationHistory = [];
+
+
+    messages.innerHTML = `
+
+        <div class="welcome-card">
+
+            <div class="small">
+                AXEVIO AI / NEW SESSION
+            </div>
+
+            <h2>
+                New conversation.
+            </h2>
+
+            <p>
+                What are we building?
+            </p>
+
+        </div>
+
+    `;
+
+
+    input.value = "";
+
+    charCount.textContent = "0";
+
+    input.style.height = "54px";
+
+    hideTyping();
+
+}
+
+
+/* =========================================================
+   CLEAR BUTTONS
+========================================================= */
+
+document
+    .getElementById("clearChat")
+    .addEventListener(
+        "click",
+        clearConversation
+    );
+
+
+document
+    .getElementById("newChat")
+    .addEventListener(
+        "click",
+        clearConversation
+    );
+
+
+document
+    .getElementById("newChatTop")
+    .addEventListener(
+        "click",
+        clearConversation
+    );
+
+
+/* =========================================================
+   SCROLL BUTTON
+========================================================= */
+
+document
+    .getElementById("scrollBottom")
+    .addEventListener(
+        "click",
+        scrollChat
+    );
+
+
+/* =========================================================
+   COPY RESPONSE
+========================================================= */
+
+function copyResponse(button) {
+
+    const bubble =
+        button
+            .parentElement
+            .querySelector(".message-bubble");
+
+
+    navigator.clipboard
+        .writeText(bubble.innerText)
+        .then(function () {
+
+            button.textContent =
+                "✓ Copied";
+
+
+            setTimeout(function () {
+
+                button.textContent =
+                    "📋 Copy response";
+
+            }, 1500);
+
+        })
+        .catch(function (error) {
+
+            console.error(
+                "Copy failed:",
+                error
+            );
+
+        });
+
+}
+
+
+/* =========================================================
+   CTRL + K
+========================================================= */
+
+document.addEventListener("keydown", function (event) {
+
+    if (
+        event.ctrlKey &&
+        event.key.toLowerCase() === "k"
+    ) {
+
+        event.preventDefault();
+
+        input.focus();
+
+    }
+
+});
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+const loader = document.getElementById("loader");
+
+function hideLoader() {
+    loader?.classList.add("done");
+}
+
+if (document.readyState === "complete") {
+    setTimeout(hideLoader, 300);
+} else {
+    window.addEventListener("load", () => setTimeout(hideLoader, 300));
+}
+
+// Safety net in case 'load' never fires for some reason
+setTimeout(hideLoader, 2500);
+
+console.log(
+    "AXEVIO AI initialized successfully."
+);
+
+console.log(
+    "Current mode:",
+    currentMode
+);
+
+</script>
+
+</body>
+</html>

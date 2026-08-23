@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Projects — AXEVIO</title>
+    <meta name="description" content="Explore AXEVIO websites, simulations, AI projects and digital experiences.">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div id="loader">
+    <div class="loader-logo">AXEVIO<span>.</span></div>
+    <div class="loader-line"><span></span></div>
+</div>
+
+<div class="background-grid"></div>
+<div class="background-glow glow-one"></div>
+<div class="background-glow glow-two"></div>
+
+<header class="header">
+    <div class="container nav-container">
+
+        <a href="index.html" class="logo">AXEVIO<span>.</span></a>
+
+        <button class="menu-btn" id="menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav id="navigation">
+            <a href="index.html">Home</a>
+            <a class="active" href="projects.html">Projects</a>
+            <a href="services.html">Services</a>
+            <a href="ai.html">AI</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+
+        <a href="contact.html" class="nav-cta">Start a Project</a>
+
+    </div>
+</header>
+
+
+<main>
+
+<section class="page-hero">
+    <div class="container">
+
+        <span class="section-kicker">AXEVIO WORK</span>
+
+        <h1>
+            Projects built with
+            <span>purpose.</span>
+        </h1>
+
+        <p>
+            Explore websites, simulations, educational platforms,
+            AI experiments and other digital projects created through AXEVIO.
+        </p>
+
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <span>/</span>
+            <strong>Projects</strong>
+        </div>
+
+    </div>
+</section>
+
+
+<section class="section">
+    <div class="container">
+
+        <div class="filter-bar">
+
+            <button class="filter-btn active" data-filter="all">
+                All
+            </button>
+
+            <button class="filter-btn" data-filter="education">
+                Education
+            </button>
+
+            <button class="filter-btn" data-filter="simulator">
+                Simulator
+            </button>
+
+            <button class="filter-btn" data-filter="ai">
+                AI / Web
+            </button>
+
+        </div>
+
+        <div id="projectsGrid" class="project-grid project-page-grid"></div>
+
+        <div class="project-note">
+            <div>
+                <span class="section-kicker">CUSTOM BUILD</span>
+                <h2>Don't see what you need?</h2>
+                <p>
+                    A project doesn't have to already exist.
+                    Tell AXEVIO what you want to build.
+                </p>
+            </div>
+
+            <a href="contact.html" class="btn primary">
+                Request Custom Project ↗
+            </a>
+        </div>
+
+    </div>
+</section>
+
+</main>
+
+
+<footer class="footer">
+    <div class="container">
+
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+                <a href="index.html" class="logo">AXEVIO<span>.</span></a>
+                <p>Digital projects, websites and AI experiences.</p>
+            </div>
+
+            <div class="footer-column">
+                <h4>Explore</h4>
+                <a href="projects.html">Projects</a>
+                <a href="services.html">Services</a>
+                <a href="ai.html">AI</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>Company</h4>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>Get in touch</h4>
+                <a href="contact.html">Start a project ↗</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© <span id="year"></span> AXEVIO.</span>
+            <span>All rights reserved.</span>
+        </div>
+
+    </div>
+</footer>
+
+<div class="pm-overlay" id="pmOverlay">
+    <div class="pm-modal">
+        <button class="pm-close" id="pmClose" type="button" aria-label="Close">✕</button>
+        <span class="section-kicker" id="pmCategory"></span>
+        <h3 id="pmTitle"></h3>
+        <p id="pmDesc"></p>
+        <div class="project-tags" id="pmTags"></div>
+        <a href="contact.html" class="btn primary">Discuss a project like this ↗</a>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
